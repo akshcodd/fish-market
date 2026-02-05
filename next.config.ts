@@ -11,15 +11,7 @@ const nextConfig: NextConfig = {
       },
     ],
   },
-  images: {
-    remotePatterns: [
-      {
-        protocol: 'https',
-        hostname: 'res.cloudinary.com',
-        pathname: '/**',
-      },
-    ],
-  },
+  turbopack: {},
   async headers() {
     return [
       {
@@ -40,9 +32,6 @@ const nextConfig: NextConfig = {
         ],
       },
     ];
-  },
-  webpack: (config) => {
-    return config;
   },
 };
 
