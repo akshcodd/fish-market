@@ -1,0 +1,58 @@
+================================================================================
+          STEP-BY-STEP GUIDE: HOW TO PUBLISH YOUR FISH MARKET WEBSITE
+================================================================================
+
+IMPORTANT NOTE:
+This website is built using "Next.js" (Node.js). InfinityFree is primarily for 
+PHP websites and DOES NOT support Next.js. For a simple, free, and non-technical 
+setup, the best choice is "Vercel" (the company that created Next.js).
+
+Follow these simple steps:
+
+STEP 1: PREPARE YOUR CODE
+-------------------------
+1. Make sure your project folder (fish-market) is ready.
+2. In your folder, find the ".env" file. 
+3. Make sure it contains your "AUTH_SECRET". (You already have this).
+
+STEP 2: UPLOAD TO GITHUB (Creating a Storage for your Code)
+-----------------------------------------------------------
+1. Go to www.github.com and create a free account.
+2. Download and install "GitHub Desktop" (it's the easiest for non-technical guys).
+3. Open GitHub Desktop and log in.
+4. Click "File" -> "Add Local Repository" and select your "fish-market" folder.
+5. It will say it's not a repository, click "Create a repository here".
+6. Click "Publish Repository" to send it to the internet (Keep it private if you want).
+
+STEP 3: DEPLOY ON VERCEL (The Free Hosting)
+-------------------------------------------
+1. Go to www.vercel.com and click "Sign Up".
+2. Choose "Continue with GitHub". It will connect to your account.
+3. Once logged in, click the "Add New..." button and select "Project".
+4. You will see your "fish-market" project listed. Click "Import".
+5. In the settings, click "Environment Variables".
+6. Add the following from your ".env" file:
+   - Name: AUTH_SECRET
+   - Value: (Copy the secret from your .env file)
+7. Click "Deploy".
+
+STEP 4: WATCH IT GO LIVE
+-----------------------
+1. Vercel will build your website (it takes 1-2 minutes).
+2. Once finished, it will give you a link (like: fish-market.vercel.app).
+3. Congratulations! Your website is now live on the internet!
+
+STEP 5: A NOTE ON DATA (THE DATABASE)
+------------------------------------
+- This website uses a local "SQLite" database for now.
+- IMPORTANT: On Vercel, every time you update your website or if it's not used 
+  for a while, the data (added products, new users) might reset.
+- This is fine for a demo! If you want a "real" store that keeps data 
+  forever, you will later need to connect it to a service like "Supabase" 
+  or "Neon" (which I can help you with later!).
+
+--------------------------------------------------------------------------------
+NEED HELP?
+If you have any issues, Vercel provides very clear error messages that you can 
+copy and send back to me!
+--------------------------------------------------------------------------------

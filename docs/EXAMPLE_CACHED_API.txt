@@ -1,0 +1,112 @@
+/**
+ * Example: Optimized Product API with Caching
+ * 
+ * This demonstrates how to use caching in your API routes
+ * for better performance under heavy traffic
+ */
+
+import { NextResponse } from "next/server";
+import prisma from "@/lib/prisma";
+import { getCached, invalidateCachePattern } from "@/lib/cache";
+
+// GET /api/products - List products with caching
+export async function GET(req: Request) {
+    try {
+        const { searchParams } = new URL(req.url);
+        const page = parseInt(searchParams.get("page") || "1");
+        const limit = parseInt(searchParams.get("limit") || "20");
+        const categoryId = searchParams.get("categoryId");
+        const search = searchParams.get("search");
+
+        // Create cache key based on query parameters
+        const cacheKey = `products:page:${page}:limit:${limit}:category:${categoryId || 'all'}:search:${search || 'none'}`;
+
+        // Try to get from cache (5 minutes TTL)
+        const products = await getCached(
+            cacheKey,
+            async () => {
+                // This function only runs on cache miss
+                const skip = (page - 1) * limit;
+
+                return await prisma.product.findMany({
+                    where: {
+                        ...(categoryId && { categoryId }),
+                        ...(search && {
+                            name: {
+                                contains: search
+                            }
+                        })
+                    },
+                    // ... (trimmed)
+
+                    // PATCH /api/products/[id] - Update product (invalidate cache)
+                    export async function PATCH(
+                        req: Request,
+                        { params }: { params: Promise<{ id: string }> }
+                    ) {
+                    try {
+                        const { id } = await params;
+                        const body = await req.json();
+
+                        // Get old product to know which caches to invalidate
+                        const oldProduct = await prisma.product.findUnique({
+                            where: { id: id },
+                            select: { categoryId: true, retailerId: true }
+                        });
+
+                        // Update product
+                        const product = await prisma.product.update({
+                            where: { id: id },
+                            data: body
+                        });
+
+                        // Invalidate caches
+                        await invalidateCachePattern('products:*');
+                        await invalidateCachePattern(`product:${id}:*`);
+
+                        if(oldProduct) {
+                            await invalidateCachePattern(`category:${oldProduct.categoryId}:*`);
+                            await invalidateCachePattern(`retailer:${oldProduct.retailerId}:*`);
+                        }
+
+        return NextResponse.json({ success: true, product });
+                    } catch(error) {
+                        console.error("Update product error:", error);
+                        return NextResponse.json({ error: "Failed to update product" }, { status: 500 });
+                    }
+                }
+
+// DELETE /api/products/[id] - Delete product (invalidate cache)
+export async function DELETE(
+                    req: Request,
+                    { params }: { params: Promise<{ id: string }> }
+                ) {
+                    try {
+                        const { id } = await params;
+
+                        // Get product to know which caches to invalidate
+                        const product = await prisma.product.findUnique({
+                            where: { id: id },
+                            select: { categoryId: true, retailerId: true }
+                        });
+
+                        // Delete product
+                        await prisma.product.delete({
+                            where: { id: id }
+                        });
+
+                        // Invalidate caches
+                        await invalidateCachePattern('products:*');
+                        await invalidateCachePattern(`product:${id}:*`);
+
+                        if (product) {
+                            await invalidateCachePattern(`category:${product.categoryId}:*`);
+                            await invalidateCachePattern(`retailer:${product.retailerId}:*`);
+                        }
+
+                        return NextResponse.json({ success: true });
+                    } catch (error) {
+                        console.error("Delete product error:", error);
+                        return NextResponse.json({ error: "Failed to delete product" }, { status: 500 });
+                    }
+                }

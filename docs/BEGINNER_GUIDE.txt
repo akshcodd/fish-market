@@ -1,0 +1,46 @@
+STEP-BY-STEP GUIDE FOR BEGINNERS - PM BAZAAR PROJECT
+
+=======================================================
+Step 1: Install Node.js (If not already installed)
+=======================================================
+You need Node.js to run this project. Download and install it from:
+https://nodejs.org/
+(Choose the "LTS" version for stability).
+
+=======================================================
+Step 2: Open the Project Folder in Terminal
+=======================================================
+1. Go to your project folder: c:\Users\DDS-PC2\Downloads\fish-market
+2. In the folder's address bar at the top, type "cmd" and press Enter.
+3. A black command prompt window will open, pointing to your project.
+
+=======================================================
+Step 3: Install Necessary Libraries
+=======================================================
+In the command prompt window, type the following and press Enter:
+npm install
+
+Warning: This may take a minute or two. Wait until it finishes and you see a new line ready for input.
+
+=======================================================
+Step 4: Run the Project
+=======================================================
+Now, type this command and press Enter:
+npm run dev
+
+You should see a message saying "ready - started server on 0.0.0.0:3000".
+
+=======================================================
+Step 5: View Your Site
+=======================================================
+1. Open your web browser (Chrome, Brave, or Edge).
+2. Type the following in the address bar and press Enter:
+http://localhost:3000
+
+=======================================================
+Step 6: Making Changes
+=======================================================
+- The code for the website is inside the "src" folder.
+- You can use an editor like Visual Studio Code to open the folder and start editing.
+
+Done! You are now running the Fish Market project locally.

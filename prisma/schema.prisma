@@ -1,0 +1,189 @@
+// Optimized Prisma Schema for Production & Heavy Traffic
+// Includes: Additional indexes, cascade deletes, and performance optimizations
+
+generator client {
+  provider        = "prisma-client-js"
+  previewFeatures = ["driverAdapters"]
+}
+
+datasource db {
+  provider = "sqlite" // Change to "postgresql" for production
+  // For PostgreSQL, use: url = env("DATABASE_URL")
+}
+
+model User {
+  id              String           @id @default(cuid())
+  numericId       Int?             @unique
+  name            String?
+  email           String           @unique
+  password        String
+  emailVerified   DateTime?
+  image           String?
+  role            String           @default("CUSTOMER") // CUSTOMER, RETAILER, ADMIN
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+  orders          Order[]
+  reviews         Review[]
+  addresses       Address[]
+  retailer        Retailer?
+  retailerReviews RetailerReview[]
+
+  @@index([email])
+  @@index([role]) // Filter by role
+  @@index([createdAt]) // Sort by join date
+}
+
+model Retailer {
+  id                  String           @id @default(cuid())
+  numericId           Int?             @unique
+  userId              String           @unique
+  user                User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  storeName           String
+  storeDescription    String?
+  phone               String?
+  email               String?
+  pickupAddress       String?
+  district            String?
+  profilePicture      String?
+  bankName           String?
+  bankAccountName    String?
+  bankAccountNumber  String?
+  ifscCode           String?
+  registrationFeePaid Boolean          @default(false)
+  averageRating       Float?           @default(0)
+  totalReviews        Int              @default(0)
+  products            Product[]
+  reviews             RetailerReview[]
+  createdAt           DateTime         @default(now())
+  updatedAt           DateTime         @updatedAt
+
+  @@index([userId])
+  @@index([averageRating]) // Sort by rating
+  @@index([registrationFeePaid]) // Filter verified retailers
+  @@index([createdAt]) // Sort by newest
+}
+
+model Category {
+  id        String    @id @default(cuid())
+  name      String    @unique
+  count     String?
+  icon      String?
+  products  Product[]
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  @@index([name]) // Search by name
+}
+
+model Product {
+  id          String      @id @default(cuid())
+  name        String
+  description String
+  price       Float
+  image       String?
+  categoryId  String
+  category    Category    @relation(fields: [categoryId], references: [id])
+  stock       Int         @default(0)
+  retailerId  String
+  retailer    Retailer    @relation(fields: [retailerId], references: [id], onDelete: Cascade)
+  orderItems  OrderItem[]
+  reviews     Review[]
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  @@index([categoryId])
+  @@index([retailerId])
+  @@index([price])
+  @@index([name]) // Search by name
+  @@index([categoryId, price]) // Category + price filter (composite)
+  @@index([retailerId, stock]) // Retailer inventory check (composite)
+  @@index([createdAt]) // Sort by newest
+}
+
+model Order {
+  id          String      @id @default(cuid())
+  userId      String
+  user        User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  items       OrderItem[]
+  totalAmount Float
+  status      String      @default("PENDING") // PENDING, PROCESSING, SHIPPED, DELIVERED, CANCELLED
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  @@index([userId])
+  @@index([status]) // Filter by status
+  @@index([userId, status]) // User's orders by status (composite)
+  @@index([createdAt]) // Sort by date
+}
+
+model OrderItem {
+  id        String  @id @default(cuid())
+  orderId   String
+  order     Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId String
+  product   Product @relation(fields: [productId], references: [id])
+  quantity  Int
+  price     Float
+
+  @@index([orderId])
+  @@index([productId])
+}
+
+model Review {
+  id        String   @id @default(cuid())
+  rating    Int
+  comment   String?
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  productId String
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([productId])
+  @@index([userId])
+  @@index([productId, createdAt]) // Product reviews sorted by date (composite)
+  @@index([rating]) // Filter/sort by rating
+}
+
+model Address {
+  id        String   @id @default(cuid())
+  street    String
+  city      String
+  district  String?
+  state     String
+  zipCode   String
+  country   String
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  isDefault Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
+  @@index([userId, isDefault]) // Find user's default address (composite)
+}
+
+model RetailerReview {
+  id         String   @id @default(cuid())
+  rating     Int      // 1-5 stars
+  comment    String?  // Optional review text
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  retailerId String
+  retailer   Retailer @relation(fields: [retailerId], references: [id], onDelete: Cascade)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@unique([userId, retailerId]) // One review per user per retailer
+  @@index([retailerId])
+  @@index([userId])
+  @@index([retailerId, createdAt]) // Retailer reviews sorted by date (composite)
+  @@index([rating]) // Filter/sort by rating
+}
+
+model SystemSetting {
+  id              String   @id @default("global_config")
+  registrationFee Float    @default(0)
+  updatedAt       DateTime @updatedAt
+}
