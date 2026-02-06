@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, Suspense } from "react";
 import { motion } from "framer-motion";
 import { Search, Filter, SlidersHorizontal, Anchor, Loader2, Plus, ChevronDown } from "lucide-react";
 import NextImage from "next/image";
@@ -9,7 +9,7 @@ import { useCart } from "@/context/CartContext";
 import { Pagination } from "@/components/ui/Pagination";
 import toast from "react-hot-toast";
 
-export default function MarketPage() {
+function MarketContent() {
     const [products, setProducts] = useState<any[]>([]);
     const [categories, setCategories] = useState<any[]>([]);
     const [loading, setLoading] = useState(true);
@@ -303,5 +303,18 @@ export default function MarketPage() {
                 )}
             </div>
         </main>
+    );
+}
+
+export default function MarketPage() {
+    return (
+        <Suspense fallback={
+            <div className="min-h-screen pt-32 flex flex-col items-center justify-center">
+                <Loader2 className="w-12 h-12 text-ocean-teal animate-spin mb-4" />
+                <p className="text-foreground/50 font-medium">Navigating the fishing grounds...</p>
+            </div>
+        }>
+            <MarketContent />
+        </Suspense>
     );
 }
