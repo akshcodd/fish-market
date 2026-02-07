@@ -77,11 +77,11 @@ export default function LoginPage() {
     };
 
     return (
-        <div className="min-h-[calc(100vh-80px)] flex items-center justify-center px-6 py-12 bg-gradient-to-br from-background via-ocean-teal/5 to-background">
+        <div className="min-h-[calc(100vh-80px)] flex items-center justify-center px-4 md:px-6 py-12 bg-gradient-to-br from-background via-ocean-teal/5 to-background">
             <motion.div
                 initial={{ opacity: 0, scale: 0.95 }}
                 animate={{ opacity: 1, scale: 1 }}
-                className="w-full max-w-lg glassmorphism p-8 md:p-12 rounded-[40px] shadow-2xl relative overflow-hidden"
+                className="w-full max-w-lg glassmorphism p-6 md:p-12 rounded-[40px] shadow-2xl relative overflow-hidden"
             >
                 {/* Background Accent */}
                 <div className="absolute -top-24 -right-24 w-48 h-48 bg-ocean-teal/10 rounded-full blur-3xl -z-10" />

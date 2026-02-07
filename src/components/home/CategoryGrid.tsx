@@ -14,8 +14,8 @@ interface Category {
 
 export default function CategoryGrid({ categories }: { categories: Category[] }) {
     return (
-        <section className="max-w-7xl mx-auto w-full px-6">
-            <div className="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-4">
+        <section className="max-w-7xl mx-auto w-full px-4 md:px-6 py-12 md:py-20">
+            <div className="flex flex-col md:flex-row md:items-end justify-between mb-8 md:mb-12 gap-4">
                 <div>
                     <h2 className="text-4xl font-black text-ocean-deep mb-4">Top Categories</h2>
                     <p className="text-lg opacity-60">Handpicked selections for your needs</p>

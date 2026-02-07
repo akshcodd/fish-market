@@ -8,7 +8,7 @@ import { trendySpring, staggerContainer, staggerItem } from "@/lib/animations";
 
 export default function Hero() {
     return (
-        <section className="relative h-[650px] flex items-center px-6 overflow-hidden">
+        <section className="relative min-h-[600px] md:h-[650px] flex items-center px-4 md:px-6 overflow-hidden py-20 md:py-0">
             {/* Abstract Background Elements */}
             <div className="absolute top-0 right-0 w-2/3 h-full bg-gradient-to-l from-ocean-teal/10 to-transparent -z-10 rounded-l-[100px]" />
             <motion.div
@@ -35,11 +35,11 @@ export default function Hero() {
                     >
                         🚀 Welcome to PM Bazaar
                     </motion.span>
-                    <h1 className="text-5xl md:text-8xl font-black text-ocean-deep leading-[0.9] mb-6">
+                    <h1 className="text-4xl md:text-8xl font-black text-ocean-deep leading-tight md:leading-[0.9] mb-6">
                         Freshest Catch <br />
                         <span className="text-ocean-teal">To Your Table.</span>
                     </h1>
-                    <p className="text-xl text-foreground/70 max-w-lg mb-8 leading-relaxed">
+                    <p className="text-lg md:text-xl text-foreground/70 max-w-lg mb-8 leading-relaxed">
                         Skip the market crowd. Get premium, sustainably-sourced fish and seafood delivered fresh within hours. Pure quality, guaranteed.
                     </p>
                     <div className="flex flex-wrap items-center gap-4">

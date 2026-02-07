@@ -87,7 +87,7 @@ export default function SignupPage() {
             <motion.div
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="w-full max-w-2xl glassmorphism p-8 md:p-12 rounded-[40px] shadow-2xl relative overflow-hidden"
+                className="w-full max-w-2xl glassmorphism p-6 md:p-12 rounded-[40px] shadow-2xl relative overflow-hidden"
             >
                 <div className="text-center mb-10">
                     <Link href="/" className="inline-flex items-center gap-2 mb-6 group">
