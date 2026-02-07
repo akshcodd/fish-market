@@ -34,6 +34,31 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
 
                 if (!isValid) return null;
 
+                // OTP Verification
+                if ((user as any).otpEnabled) {
+                    const otp = (credentials as any).otp;
+                    if (!otp) {
+                        // If password is valid but OTP is missing, we still return null 
+                        // as the full auth isn't complete.
+                        return null;
+                    }
+
+                    const otpRecord = await (prisma as any).otp.findFirst({
+                        where: {
+                            email: user.email,
+                            code: otp,
+                            expiresAt: { gt: new Date() },
+                        },
+                    });
+
+                    if (!otpRecord) return null;
+
+                    // Clean up OTP after use
+                    await (prisma as any).otp.deleteMany({
+                        where: { email: user.email },
+                    });
+                }
+
                 return {
                     id: user.id,
                     name: user.name,

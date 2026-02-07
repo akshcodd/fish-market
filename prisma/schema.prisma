@@ -20,6 +20,7 @@ model User {
   emailVerified   DateTime?
   image           String?
   role            String           @default("CUSTOMER") // CUSTOMER, RETAILER, ADMIN
+  otpEnabled      Boolean          @default(true)
   createdAt       DateTime         @default(now())
   updatedAt       DateTime         @updatedAt
   orders          Order[]
@@ -186,4 +187,14 @@ model SystemSetting {
   id              String   @id @default("global_config")
   registrationFee Float    @default(0)
   updatedAt       DateTime @updatedAt
+}
+
+model otp {
+  id        String   @id @default(cuid())
+  email     String
+  code      String
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([email])
 }

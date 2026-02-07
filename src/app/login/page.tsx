@@ -9,8 +9,10 @@ import { useRouter } from "next/navigation";
 
 export default function LoginPage() {
     const [role, setRole] = useState<"customer" | "partner">("customer");
+    const [step, setStep] = useState<"credentials" | "otp">("credentials");
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
+    const [otp, setOtp] = useState("");
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState("");
     const router = useRouter();
@@ -21,17 +23,51 @@ export default function LoginPage() {
         setError("");
 
         try {
-            const result = await signIn("credentials", {
-                email,
-                password,
-                redirect: false,
-            });
+            if (step === "credentials") {
+                const response = await fetch("/api/auth/otp/send", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ email, password }),
+                });
 
-            if (result?.error) {
-                setError("Invalid email or password");
+                const data = await response.json();
+
+                if (!response.ok) {
+                    setError(data.error || "Invalid email or password");
+                    setLoading(false);
+                    return;
+                }
+
+                if (data.skipOtp) {
+                    const result = await signIn("credentials", {
+                        email,
+                        password,
+                        redirect: false,
+                    });
+
+                    if (result?.error) {
+                        setError("Invalid email or password");
+                    } else {
+                        router.push(role === "partner" ? "/retailer/dashboard" : "/market");
+                        router.refresh();
+                    }
+                } else {
+                    setStep("otp");
+                }
             } else {
-                router.push(role === "partner" ? "/retailer/dashboard" : "/market");
-                router.refresh();
+                const result = await signIn("credentials", {
+                    email,
+                    password,
+                    otp,
+                    redirect: false,
+                });
+
+                if (result?.error) {
+                    setError("Invalid OTP. Please try again.");
+                } else {
+                    router.push(role === "partner" ? "/retailer/dashboard" : "/market");
+                    router.refresh();
+                }
             }
         } catch (err) {
             setError("Something went wrong. Please try again.");
@@ -91,40 +127,68 @@ export default function LoginPage() {
                             {error}
                         </div>
                     )}
-                    <div className="space-y-2">
-                        <label className="text-sm font-bold text-ocean-deep ml-1">Email Address</label>
-                        <div className="relative group">
-                            <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-foreground/40 group-focus-within:text-ocean-teal transition-colors" />
-                            <input
-                                type="email"
-                                required
-                                value={email}
-                                onChange={(e) => setEmail(e.target.value)}
-                                placeholder="name@example.com"
-                                className="w-full bg-white border-2 border-gray-100 rounded-2xl py-4 pl-12 pr-4 focus:border-ocean-teal outline-none transition-all font-medium"
-                            />
-                        </div>
-                    </div>
 
-                    <div className="space-y-2">
-                        <div className="flex items-center justify-between ml-1">
-                            <label className="text-sm font-bold text-ocean-deep">Password</label>
-                            <Link href="#" className="text-xs font-bold text-ocean-teal hover:underline">
-                                Forgot?
-                            </Link>
+                    {step === "credentials" ? (
+                        <>
+                            <div className="space-y-2">
+                                <label className="text-sm font-bold text-ocean-deep ml-1">Email Address</label>
+                                <div className="relative group">
+                                    <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-foreground/40 group-focus-within:text-ocean-teal transition-colors" />
+                                    <input
+                                        type="email"
+                                        required
+                                        value={email}
+                                        onChange={(e) => setEmail(e.target.value)}
+                                        placeholder="name@example.com"
+                                        className="w-full bg-white border-2 border-gray-100 rounded-2xl py-4 pl-12 pr-4 focus:border-ocean-teal outline-none transition-all font-medium"
+                                    />
+                                </div>
+                            </div>
+
+                            <div className="space-y-2">
+                                <div className="flex items-center justify-between ml-1">
+                                    <label className="text-sm font-bold text-ocean-deep">Password</label>
+                                    <Link href="#" className="text-xs font-bold text-ocean-teal hover:underline">
+                                        Forgot?
+                                    </Link>
+                                </div>
+                                <div className="relative group">
+                                    <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-foreground/40 group-focus-within:text-ocean-teal transition-colors" />
+                                    <input
+                                        type="password"
+                                        required
+                                        value={password}
+                                        onChange={(e) => setPassword(e.target.value)}
+                                        placeholder="••••••••"
+                                        className="w-full bg-white border-2 border-gray-100 rounded-2xl py-4 pl-12 pr-4 focus:border-ocean-teal outline-none transition-all font-medium"
+                                    />
+                                </div>
+                            </div>
+                        </>
+                    ) : (
+                        <div className="space-y-2">
+                            <label className="text-sm font-bold text-ocean-deep ml-1">Enter 6-digit OTP</label>
+                            <div className="relative group">
+                                <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-foreground/40 group-focus-within:text-ocean-teal transition-colors" />
+                                <input
+                                    type="text"
+                                    required
+                                    maxLength={6}
+                                    value={otp}
+                                    onChange={(e) => setOtp(e.target.value)}
+                                    placeholder="000000"
+                                    className="w-full bg-white border-2 border-gray-100 rounded-2xl py-4 pl-12 pr-4 focus:border-ocean-teal outline-none transition-all font-medium tracking-[0.5em] text-center text-xl"
+                                />
+                            </div>
+                            <button
+                                type="button"
+                                onClick={() => setStep("credentials")}
+                                className="text-xs font-bold text-ocean-teal hover:underline ml-1"
+                            >
+                                ← Back to password
+                            </button>
                         </div>
-                        <div className="relative group">
-                            <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-foreground/40 group-focus-within:text-ocean-teal transition-colors" />
-                            <input
-                                type="password"
-                                required
-                                value={password}
-                                onChange={(e) => setPassword(e.target.value)}
-                                placeholder="••••••••"
-                                className="w-full bg-white border-2 border-gray-100 rounded-2xl py-4 pl-12 pr-4 focus:border-ocean-teal outline-none transition-all font-medium"
-                            />
-                        </div>
-                    </div>
+                    )}
 
                     <button
                         type="submit"
@@ -136,7 +200,7 @@ export default function LoginPage() {
                             <Loader2 className="w-6 h-6 animate-spin" />
                         ) : (
                             <>
-                                Login as {role === "customer" ? "Customer" : "Partner"}
+                                {step === "credentials" ? `Login as ${role === "customer" ? "Customer" : "Partner"}` : "Verify OTP"}
                                 <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
                             </>
                         )}
